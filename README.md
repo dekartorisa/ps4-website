@@ -27,3 +27,5 @@ https://data.mendeley.com/datasets/d5gxv5tc8b/2
 The "What could the truth be?" graph tests, for each impact share s, whether
 (1 − s) × pivotal slope = baseline slope, using the clustered standard errors of both
 slopes (independent groups, normal approximation).
+
+
