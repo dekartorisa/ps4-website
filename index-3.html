@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do investors care about impact?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #faf9f6;
+  --bg-elev: rgba(250, 249, 246, 0.85);
+  --card: #ffffff;
+  --ink: #111827;
+  --ink-soft: #374151;
+  --mute: #6b7280;
+  --line: #e5e2dc;
+  --a: #0f766e;       /* Value Alignment / Baseline (Deep Emerald) */
+  --a-soft: #e6f4f1;
+  --b: #e15a32;       /* Impact Seeking / Pivotal (Warm Coral) */
+  --b-soft: #fdf0ec;
+  --shadow: 0 4px 20px -2px rgba(17, 24, 39, 0.05), 0 1px 3px rgba(17, 24, 39, 0.03);
+  --shadow-hover: 0 10px 28px -4px rgba(17, 24, 39, 0.09);
+  --nav-h: 64px;
+}
+
+[data-theme="dark"] {
+  --bg: #0f141d;
+  --bg-elev: rgba(15, 20, 29, 0.85);
+  --card: #171e2b;
+  --ink: #f3f4f6;
+  --ink-soft: #d1d5db;
+  --mute: #9ca3af;
+  --line: #283244;
+  --a: #2dd4bf;
+  --a-soft: rgba(45, 212, 191, 0.12);
+  --b: #fb7149;
+  --b-soft: rgba(251, 113, 73, 0.12);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.68 "Georgia", "Times New Roman", serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- TOP NAVIGATION BAR --- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: var(--nav-h);
+  background: var(--bg-elev);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.nav-inner {
+  max-width: 980px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font: 700 15px system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--a), var(--b));
+  box-shadow: 0 0 0 3px var(--a-soft);
+}
+
+.brand span.sub {
+  font-weight: 500;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font: 500 13.5px system-ui, -apple-system, sans-serif;
+  color: var(--mute);
+  padding: 6px 12px;
+  border-radius: 99px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: var(--ink);
+  background: var(--line);
+}
+
+.nav-links a.active {
+  color: #fff;
+  background: var(--a);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .nav-links a.active {
+  color: #0f141d;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 15px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--a);
+}
+
+.progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--a), var(--b));
+  transition: width 0.1s linear;
+}
+
+/* --- LAYOUT & TYPOGRAPHY --- */
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+}
+
+header.hero {
+  padding: 44px 0 16px;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.tag {
+  font: 700 12px system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--a);
+  background: var(--a-soft);
+  padding: 5px 11px;
+  border-radius: 6px;
+}
+
+.course-tag {
+  font: 500 13px system-ui, -apple-system, sans-serif;
+  color: var(--mute);
+}
+
+h1 {
+  font-size: clamp(30px, 4.8vw, 44px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.lead {
+  font-size: 18px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+}
+
+.section-head {
+  margin: 56px 0 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+h2 {
+  font-size: 26px;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.sec-num {
+  font: 700 13px system-ui, -apple-system, sans-serif;
+  color: var(--b);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+p {
+  margin: 0 0 14px;
+}
+
+.mute {
+  color: var(--mute);
+  font-size: 15px;
+}
+
+/* --- CARDS & SCROLL REVEAL --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin: 18px 0;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.sum {
+  background: linear-gradient(145deg, var(--a-soft), var(--card) 65%);
+  border-left: 4px solid var(--a);
+}
+
+.sum h3 {
+  margin: 0 0 12px;
+  font: 700 13px system-ui, -apple-system, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--a);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.step {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.step:hover {
+  transform: translateY(-3px);
+  border-color: var(--a);
+}
+
+.step b {
+  display: inline-block;
+  font: 700 13px system-ui, -apple-system, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--b);
+  background: var(--b-soft);
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+/* --- INTERACTIVE PILLS & CHARTS --- */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.pills button {
+  font: 600 13.5px system-ui, -apple-system, sans-serif;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  padding: 7px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pills button:hover {
+  border-color: var(--a);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.pills button.on {
+  background: var(--a);
+  color: #fff;
+  border-color: var(--a);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+}
+
+[data-theme="dark"] .pills button.on {
+  color: #0f141d;
+}
+
+.legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font: 600 13px system-ui, -apple-system, sans-serif;
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot-a, .dot-b {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.dot-a { background: var(--a); }
+.dot-b { background: var(--b); }
+
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+svg text {
+  fill: var(--mute);
+  font: 13px system-ui, -apple-system, sans-serif;
+}
+
+.read {
+  font: 15px/1.55 system-ui, -apple-system, sans-serif;
+  background: var(--a-soft);
+  border-left: 3px solid var(--a);
+  padding: 12px 16px;
+  border-radius: 0 10px 10px 0;
+  margin-top: 12px;
+  color: var(--ink);
+}
+
+/* --- TABLE --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 15px system-ui, -apple-system, sans-serif;
+  margin-top: 8px;
+}
+
+th, td {
+  padding: 10px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+th {
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+  background: var(--bg);
+}
+
+/* --- SLIDER --- */
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  margin-bottom: 8px;
+}
+
+.slider-val {
+  background: var(--b-soft);
+  color: var(--b);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--b);
+  cursor: pointer;
+  height: 6px;
+}
+
+/* --- SELF TEST QUIZ --- */
+.qa {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+
+.qa:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+textarea {
+  width: 100%;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--a);
+  box-shadow: 0 0 0 3px var(--a-soft);
+}
+
+textarea[readonly] {
+  opacity: 0.85;
+}
+
+.qbtns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.qbtns button {
+  font: 600 14px system-ui, -apple-system, sans-serif;
+  border: 1px solid var(--a);
+  background: var(--a);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+[data-theme="dark"] .qbtns button {
+  color: #0f141d;
+}
+
+.qbtns button:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.qbtns button.alt {
+  background: var(--card);
+  color: var(--a);
+}
+
+.ans {
+  background: var(--a-soft);
+  border-left: 3px solid var(--a);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+  margin-top: 12px;
+  animation: fadeIn 0.35s ease;
+}
+
+.ans p:last-child {
+  margin-bottom: 0;
+}
+
+.q {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lvl {
+  display: inline-block;
+  font: 700 11.5px system-ui, -apple-system, sans-serif;
+  color: var(--b);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font: 14px/1.6 system-ui, -apple-system, sans-serif;
+  color: var(--mute);
+}
+
+footer a {
+  color: var(--a);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+footer a:hover {
+  border-bottom-color: var(--a);
+}
+
+@media (max-width: 680px) {
+  .brand span.sub { display: none; }
+  .nav-links a { padding: 5px 9px; font-size: 12.5px; }
+  .card { padding: 18px; }
+}
+
+:focus-visible{outline:3px solid var(--b);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+.nav-cta{font:600 13px system-ui,sans-serif;text-decoration:none;color:var(--b);background:var(--b-soft);border:1px solid transparent;padding:7px 13px;border-radius:99px;white-space:nowrap;transition:all .2s}
+.nav-cta:hover{border-color:var(--b);transform:translateY(-1px)}
+.nav-cta.here{background:var(--b);color:#fff}
+[data-theme="dark"] .nav-cta.here{color:#0f141d}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .n{display:block;font:800 34px/1.1 system-ui,sans-serif;letter-spacing:-.02em;color:var(--a)}
+.stat.o .n{color:var(--b)}
+.stat .l{display:block;font:13px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+.teaser{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(145deg,var(--b-soft),var(--card) 70%);border-left:4px solid var(--b)}
+.btn{display:inline-block;font:600 14px system-ui,sans-serif;text-decoration:none;color:#fff;background:var(--b);padding:10px 18px;border-radius:99px;transition:transform .15s}
+[data-theme="dark"] .btn{color:#0f141d}
+.btn:hover{transform:translateY(-2px)}
+#toTop{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .2s;z-index:900}
+#toTop.show{opacity:1;pointer-events:auto}#toTop:hover{transform:translateY(-3px)}
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP NAVIGATION BAR -->
+<nav class="topbar" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>dekartorisa</span>
+      <span class="sub">&middot; UZH</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#experiment">Experiment</a>
+      <a href="#results">Results</a>
+      <a href="#numbers">Data Table</a>
+      <a href="#simulator">Impact Simulator</a>
+      <a href="#quiz">Self-Test</a>
+    </div>
+
+    <div class="nav-actions">
+      <a class="nav-cta" href="data-methods.html">Data &amp; Methods</a>
+      <button type="button" class="theme-btn" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle color theme">
+        &#9788;
+      </button>
+    </div>
+  </div>
+  <div class="progress-bar" id="progressBar"></div>
+</nav>
+
+<div class="wrap" id="top">
+  <header class="hero reveal">
+    <div class="badge-row">
+      <span class="tag">Interactive Replication Guide</span>
+      <span class="course-tag">Empirical Methods &middot; University of Zurich</span>
+    </div>
+    <h1>Do investors pay more for good companies because they like owning them, or because they want to change the world?</h1>
+    <p class="lead">An interactive exploration of Bonnefon, Landier, Sastry and Thesmar (2025), &ldquo;The moral preferences of investors: Experimental evidence,&rdquo; <i>Journal of Financial Economics</i>.</p>
+    <div class="stats" aria-label="Key numbers">
+      <div class="stat"><span class="n"><span class="cnt" data-to="37" data-suf="&cent;">0</span></span><span class="l">extra bid per $1 of charity, even when buying changes nothing</span></div>
+      <div class="stat o"><span class="n"><span class="cnt" data-to="55" data-suf="&cent;">0</span></span><span class="l">extra bid per $1 when buying makes the donation happen</span></div>
+      <div class="stat"><span class="n"><span class="cnt" data-to="127" data-pre="p = ." data-dec="0">0</span></span><span class="l">p-value of the gap between the two: too noisy to call</span></div>
+      <div class="stat o"><span class="n"><span class="cnt" data-to="2496">0</span></span><span class="l">bids from 832 online participants</span></div>
+    </div>
+  </header>
+
+  <section id="overview" class="reveal">
+    <div class="card sum">
+      <h3>The paper in one box</h3>
+      <p><b>The question.</b> Many people pay extra for shares of &ldquo;ethical&rdquo; firms. There are two possible reasons. Some people just feel better when they own a good company (value alignment). Others want their purchase to make a real difference (impact). Real markets cannot tell these apart.</p>
+      <p><b>The trick.</b> The authors ran an online game with made-up companies, so profits and good deeds were set by chance and not by firm quality.</p>
+      <p style="margin-bottom:0"><b>The finding.</b> People paid clearly more for firms that give to charity, about 37 cents for every dollar given, even when their purchase changed nothing. When their purchase did make the donation happen, they paid a bit more (55 cents), but that gap could easily be chance. <b>Our view:</b> the main result holds, but &ldquo;no sign of impact seeking&rdquo; is too strong. The data cannot rule it out.</p>
+    </div>
+  </section>
+
+  <section id="experiment" class="reveal">
+    <div class="section-head">
+      <h2>How the game worked</h2>
+      <span class="sec-num">01 &middot; Design</span>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <b>1. Pick a firm</b>
+        Each person saw three made-up firms: one gives to charity, one takes from it, one does neither. A dividend and a charity amount were drawn at random.
+      </div>
+      <div class="step">
+        <b>2. Place a bid</b>
+        People said how much they would pay for one share. A random price then decided whether they bought it, so honest bids were best.
+      </div>
+      <div class="step">
+        <b>3. Two versions</b>
+        In the <i>baseline</i> version the charity gets its money no matter what. In the <i>pivotal</i> version the charity only gets paid if the bid wins.
+      </div>
+    </div>
+    <p class="mute" style="margin-top:14px">If people only cared about impact, the baseline charity money should not matter to them, because it happens anyway. If they care about owning good firms, it should matter in both versions.</p>
+  </section>
+
+  <section id="results" class="reveal">
+    <div class="section-head">
+      <h2>Explore the results</h2>
+      <span class="sec-num">02 &middot; Evidence</span>
+    </div>
+    <p>Pick a group of participants. The chart shows how much a bid rises for each extra dollar a firm gives to charity. Horizontal bars show the 95% confidence intervals.</p>
+    <div class="pills" id="pills"></div>
+    <div class="card">
+      <div class="legend-strip">
+        <span class="legend-item"><span class="dot-a"></span>Baseline (Value Alignment only)</span>
+        <span class="legend-item"><span class="dot-b"></span>Pivotal (Value Alignment + Impact)</span>
+      </div>
+      <svg id="chart" viewBox="0 0 640 215" role="img" aria-label="Charity effect on bids, baseline versus pivotal"></svg>
+      <div class="read" id="read"></div>
+    </div>
+  </section>
+
+  <section id="numbers" class="reveal">
+    <div class="section-head">
+      <h2>The numbers behind the chart</h2>
+      <span class="sec-num">03 &middot; Regressions</span>
+    </div>
+    <div class="card">
+      <p class="mute" id="ttitle" style="font-weight:600;color:var(--ink)"></p>
+      <table>
+        <thead>
+          <tr><th>Variable</th><th>Baseline</th><th>Pivotal</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="mute" style="margin-top:12px;margin-bottom:0">Bid in dollars regressed on the dividend and the charity amount. Clustered standard errors in brackets. Source: Tables 4 and 6 to 9 of the paper.</p>
+    </div>
+  </section>
+
+  <section id="simulator" class="reveal">
+    <div class="section-head">
+      <h2>What could the truth be?</h2>
+      <span class="sec-num">04 &middot; Power &amp; Inference</span>
+    </div>
+    <p>In the authors&rsquo; model the baseline slope is &lambda;(&alpha; &minus; &beta;) and the pivotal slope is &lambda;&alpha;, where &beta; is the part of the charity motive that is about impact. So the <i>impact share</i> &beta;/&alpha; equals 1 minus the baseline slope divided by the pivotal slope. For everyone the best guess is 1 &minus; .37/.55, about 33%. Drag the slider or click directly on the curve to test which impact shares the experiment can rule out.</p>
+    <div class="card">
+      <p class="mute" id="tsample" style="margin-bottom:10px"></p>
+      <div class="slider-head">
+        <label for="sl"><b>Hypothesized impact share (&beta;/&alpha;)</b></label>
+        <span class="slider-val"><span id="sv">0</span>%</span>
+      </div>
+      <input id="sl" type="range" min="0" max="90" step="1" value="0">
+      <svg id="pchart" viewBox="0 0 640 266" role="img" aria-label="p value of each possible impact share; shares with p above .05 cannot be ruled out" style="touch-action:pan-y;cursor:crosshair;margin-top:10px"></svg>
+      <div class="read" id="verdict"></div>
+      <p class="mute" style="margin-top:12px;margin-bottom:0"><b>How to read it.</b> The coral curve gives, for each impact share, the p-value of the test that the two estimated slopes fit that share: (1 &minus; share) &times; pivotal slope = baseline slope. Where the curve sits above the dashed .05 line (shaded teal region), the data cannot statistically rule that share out.</p>
+    </div>
+  </section>
+
+  <section id="quiz" class="reveal">
+    <div class="section-head">
+      <h2>Test yourself: three questions</h2>
+      <span class="sec-num">05 &middot; Check Understanding</span>
+    </div>
+    <p>Write your own answer first. The model answer unlocks once you submit.</p>
+    <div class="card">
+      <div class="qa" id="qa1">
+        <span class="lvl">Warm up</span><br>
+        <span class="q">1. An ethical firm makes $1.00 of profit and gives $0.40 of it to charity, so you only get $0.60. A neutral firm with the same profit pays you the full $1.00. Lena bids $0.90 for the neutral firm and $0.80 for the ethical one. Does she dislike the charity? And why does the regression need the dividend as a control?</span>
+        <label class="mute" for="ta1" style="display:block;margin:10px 0 4px">Your answer</label>
+        <textarea id="ta1" rows="3" placeholder="Write your answer here, then submit to compare..."></textarea>
+        <div class="qbtns"><button type="button" class="sub">Submit answer</button><span class="mute msg" aria-live="polite"></span></div>
+        <div class="ans" hidden>
+          <div class="lvl" style="color:var(--a)">Model answer</div>
+          <p>No. The charity is the reason her ethical bid is so high. The ethical firm pays her 40 cents less, so if she only cared about money she would bid 40 cents less. She bids only 10 cents less. The 40 cents to charity is worth about 30 cents to her, roughly 75 cents per charity dollar.</p>
+          <p>That is why the dividend has to be in the regression. In this game more money for charity always means less money for the shareholder. If you just compare bids on ethical and neutral firms, the lower payout hides the charity effect and people look less generous than they are. Holding the dividend fixed compares firms that pay you the same and differ only in what the charity gets.</p>
+          <p>A detail: in the data people react to an extra dollar of dividend with only about 61 cents, not a full dollar. The authors read this as limited attention. Measured against that, the 37 cents per charity dollar is a bigger effect than it looks.</p>
+        </div>
+      </div>
+
+      <div class="qa" id="qa2">
+        <span class="lvl">Medium</span><br>
+        <span class="q">2. In the baseline game the charity gets its money whether or not you buy the share. People still pay more for firms that give. Why would anyone do that? And what would someone who only cares about making a difference do?</span>
+        <label class="mute" for="ta2" style="display:block;margin:10px 0 4px">Your answer</label>
+        <textarea id="ta2" rows="3" placeholder="Write your answer here, then submit to compare..."></textarea>
+        <div class="qbtns"><button type="button" class="sub">Submit answer</button><span class="mute msg" aria-live="polite"></span></div>
+        <div class="ans" hidden>
+          <div class="lvl" style="color:var(--a)">Model answer</div>
+          <p>Because they like <i>owning</i> a firm that does good. Buying the share does not change what the charity receives, but it makes the good deed feel like theirs. It is like buying shares of a green company on the stock exchange: your money goes to the seller, not to the company, yet owning it still feels good. This is value alignment.</p>
+          <p>Someone who only cares about impact would ignore the charity in this game, because nothing they do changes what the charity gets. Their bids would not move with the charity amount at all. So the fact that bids rise by 37 cents per charity dollar in the baseline game is direct evidence of value alignment.</p>
+          <p>In the pivotal game the charity is only paid if you buy, so both kinds of people now have a reason to pay more. That is why the difference between the two games measures impact seeking.</p>
+        </div>
+      </div>
+
+      <div class="qa" id="qa3">
+        <span class="lvl">Hard</span><br>
+        <span class="q">3. A friend reads the paper and says: &ldquo;The pivotal slope (.55) is not significantly higher than the baseline slope (.37), p = .127. So investors don&rsquo;t care about impact.&rdquo; Is she right? What could make the gap look bigger or smaller than it really is?</span>
+        <label class="mute" for="ta3" style="display:block;margin:10px 0 4px">Your answer</label>
+        <textarea id="ta3" rows="3" placeholder="Write your answer here, then submit to compare..."></textarea>
+        <div class="qbtns"><button type="button" class="sub">Submit answer</button><span class="mute msg" aria-live="polite"></span></div>
+        <div class="ans" hidden>
+          <div class="lvl" style="color:var(--a)">Model answer</div>
+          <p>Not quite. A p-value of .127 means the data cannot reject that the two slopes are equal. It does not show that they are equal. The gap of .18 is actually fairly large: taken at face value, about a third of the charity motive would be about impact. It is just measured with a lot of noise. The 95% confidence interval for the gap runs from about &minus;.05 to .41, and the graph above shows that impact shares from 0% to about 60% all fit the data. Think of a small drug trial that finds no significant effect. That is not proof the drug does nothing.</p>
+          <p>Two things could distort the gap. If some people in the baseline game misread the rules and think their bid decides the donation, they behave like pivotal players and the gap shrinks: if a quarter of them did this, a true gap of .24 would show up as .18. On the other hand, if people in the pivotal game simply paid more attention, they would react more to everything on the screen, charity included, and the gap would grow without any impact motive. The authors check attention by comparing how bids react to the dividend in the two games (.61 and .65). That looks similar, but it is only an indirect check.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="card teaser">
+      <div><b>Where does the data come from?</b><br><span class="mute">See who took part, how the experiment was run, which variables we used and what each term means.</span></div>
+      <a class="btn" href="data-methods.html">Open Data &amp; Methods &rarr;</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built by <b>dekartorisa</b> (D&eacute;borah Eckmann, Kartik Khandpur, Victoria Botelho Kr&ouml;ger, Vasilisa Gorbolskaya) for Problem Set 4, Empirical Methods (22MO0010), University of Zurich, HS 2026. All numbers are from the published paper; our replication reproduces them up to rounding.</p>
+    <p>Paper: <a href="https://doi.org/10.1016/j.jfineco.2024.103955" target="_blank" rel="noopener">Bonnefon, Landier, Sastry and Thesmar (2025), Journal of Financial Economics 163, 103955</a> &middot; Data: <a href="https://data.mendeley.com/datasets/d5gxv5tc8b/2" target="_blank" rel="noopener">Mendeley Data Package</a></p>
+    <p>R Replication: <a href="https://github.com/vkroeger/ps3-replication" target="_blank" rel="noopener">github.com/vkroeger/ps3-replication</a></p>
+  </footer>
+</div>
+<button type="button" id="toTop" aria-label="Back to top">&uarr;</button>
+
+<script>
+// --- THEME MANAGEMENT ---
+const themeBtn = document.getElementById("themeToggle");
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  themeBtn.innerHTML = theme === "dark" ? "&#9790;" : "&#9788;";
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+applyTheme(savedTheme || (prefersDark.matches ? "dark" : "light"));
+themeBtn.onclick = () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+};
+
+// --- SCROLL PROGRESS & SCROLLSPY ---
+const progressBar = document.getElementById("progressBar");
+const navLinks = document.querySelectorAll("#navLinks a");
+const sections = Array.from(navLinks).map(link => document.querySelector(link.getAttribute("href")));
+
+function onScroll() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+  progressBar.style.width = pct + "%";
+
+  let currentId = sections[0]?.id;
+  for (const sec of sections) {
+    if (sec && sec.getBoundingClientRect().top <= 140) {
+      currentId = sec.id;
+    }
+  }
+  navLinks.forEach(link => {
+    link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// --- SCROLL REVEAL OBSERVER ---
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+// --- DATA & INTERACTIVE VISUALIZATIONS ---
+const D = {
+  all:   { n: "Everyone",               c: [[.37,.073],[.55,.089]], s: [[.61,.069],[.65,.081]], k: [[.28,.055],[.22,.064]],  N: [1461,1035], p: .127 },
+  mturk: { n: "MTurk (2019)",           c: [[.51,.10],[.65,.16]],   s: [[.78,.093],[.76,.13]],  k: [[.13,.073],[.14,.11]],   N: [735,372],   p: .464 },
+  prol:  { n: "Prolific (2022–2023)",   c: [[.27,.10],[.49,.11]],   s: [[.50,.097],[.59,.10]],  k: [[.39,.078],[.26,.079]],  N: [726,663],   p: .138 },
+  hs:    { n: "High school or less",    c: [[.59,.20],[.56,.17]],   s: [[.84,.18],[.68,.16]],   k: [[.071,.15],[.18,.12]],   N: [276,186],   p: .896 },
+  col:   { n: "College or higher",      c: [[.33,.077],[.55,.10]],  s: [[.57,.074],[.65,.091]], k: [[.32,.059],[.22,.071]],  N: [1185,849],  p: .082 },
+  men:   { n: "Men",                    c: [[.37,.097],[.55,.11]],  s: [[.67,.092],[.72,.098]], k: [[.25,.074],[.19,.077]],  N: [843,672],   p: .236 },
+  wom:   { n: "Women",                  c: [[.37,.11],[.58,.16]],   s: [[.54,.10],[.54,.14]],   k: [[.32,.082],[.26,.11]],   N: [618,363],   p: .272 },
+  first: { n: "Passed quiz first try",  c: [[.47,.12],[.58,.12]],   s: [[.70,.12],[.69,.11]],   k: [[.20,.09],[.17,.082]],   N: [477,429],   p: .520 },
+  later: { n: "Needed several tries",   c: [[.32,.091],[.52,.13]],  s: [[.57,.086],[.61,.12]],  k: [[.32,.069],[.25,.093]],  N: [984,606],   p: .202 },
+  big:   { n: "Stakes 5x larger",       c: [[.30,.16],[.56,.11]],   s: [[.53,.14],[.72,.093]],  k: [[1.8,.54],[.5,.34]],     N: [348,387],   p: .175 }
+};
+
+const f = x => x.toFixed(2).replace(/^0\./, ".").replace(/^-0\./, "-.");
+let cur = "all";
+const pills = document.getElementById("pills");
+Object.keys(D).forEach(k => {
+  const b = document.createElement("button");
+  b.textContent = D[k].n;
+  b.onclick = () => { cur = k; draw(); };
+  b.dataset.k = k;
+  pills.appendChild(b);
+});
+
+function draw() {
+  [...pills.children].forEach(b => b.classList.toggle("on", b.dataset.k === cur));
+  const d = D[cur], lo = -0.2, hi = 1.0, X = v => 76 + (v - lo) / (hi - lo) * 534;
+  let s = "";
+
+  // Grid lines
+  for (let v = 0; v <= 1; v += 0.2) {
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="22" y2="162" stroke="var(--line)" stroke-width="1"/>
+          <text x="${X(v)}" y="182" text-anchor="middle">${v.toFixed(1)}</text>`;
+  }
+  s += `<line x1="${X(0)}" x2="${X(0)}" y1="22" y2="162" stroke="var(--mute)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+  s += `<text x="343" y="206" text-anchor="middle" style="font-weight:600">Extra bid ($) per $1 given to charity</text>`;
+
+  // Connector between point estimates
+  const xBase = X(d.c[0][0]), xPiv = X(d.c[1][0]);
+  s += `<line x1="${xBase}" y1="62" x2="${xPiv}" y2="124" stroke="var(--mute)" stroke-dasharray="3 3" stroke-width="1.5" opacity="0.65"/>`;
+
+  [["Baseline", 0, 62, "var(--a)"], ["Pivotal", 1, 124, "var(--b)"]].forEach(([t, i, y, col]) => {
+    const [e, se] = d.c[i], a = e - 1.96 * se, b = e + 1.96 * se;
+    s += `<text x="66" y="${y + 4}" text-anchor="end" style="font-weight:600;fill:var(--ink)">${t}</text>`;
+    // Confidence interval whiskers
+    s += `<line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity="0.35"/>`;
+    s += `<line x1="${X(a)}" x2="${X(a)}" y1="${y - 6}" y2="${y + 6}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<line x1="${X(b)}" x2="${X(b)}" y1="${y - 6}" y2="${y + 6}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+    // Point estimate node
+    s += `<circle cx="${X(e)}" cy="${y}" r="8.5" fill="${col}" stroke="var(--card)" stroke-width="2.5"/>`;
+    s += `<text x="${X(e)}" y="${y - 15}" text-anchor="middle" style="fill:${col};font-weight:700;font-size:14px">${f(e)}</text>`;
+  });
+
+  document.getElementById("chart").innerHTML = s;
+  const gap = d.c[1][0] - d.c[0][0];
+  document.getElementById("read").innerHTML =
+    `<b>${d.n}:</b> the pivotal group pays <b>${f(Math.abs(gap))}</b> ${gap >= 0 ? "more" : "less"} per charity dollar than the baseline group (p = ${d.p.toFixed(3).replace(/^0/, "")}, so ${d.p < 0.05 ? "unlikely to be chance" : d.p < 0.1 ? "only weakly different from chance" : "this gap could easily be chance"}). In both versions people pay significantly more for firms that give.`;
+
+  document.getElementById("ttitle").textContent = "Active Sample: " + d.n;
+  if (typeof slide === "function" && sl) slide();
+
+  const row = (l, arr, fmt) => `<tr><td>${l}</td>${arr.map(fmt).join("")}</tr>`;
+  document.getElementById("tbody").innerHTML =
+    row("Charity value", d.c, x => `<td><b>${f(x[0])}</b> <span class="mute">[${f(x[1])}]</span></td>`) +
+    row("Dividend (selfish value)", d.s, x => `<td>${f(x[0])} <span class="mute">[${f(x[1])}]</span></td>`) +
+    row("Constant", d.k, x => `<td>${f(x[0])} <span class="mute">[${f(x[1])}]</span></td>`) +
+    `<tr><td>Observations</td>${d.N.map(n => `<td>${n.toLocaleString("en-US")}</td>`).join("")}</tr>` +
+    `<tr><td>p-value (equal charity slopes)</td><td colspan="2"><b>${d.p.toFixed(3).replace(/^0/, "")}</b></td></tr>`;
+}
+
+// --- P-VALUE SIMULATOR ---
+const sl = document.getElementById("sl"), pc = document.getElementById("pchart");
+const Phi = x => {
+  const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+};
+function pval(s, d) {
+  const [mb, sb] = d.c[0], [mp, sp] = d.c[1], u = 1 - s;
+  return 2 * (1 - Phi(Math.abs((u * mp - mb) / Math.sqrt(u * u * sp * sp + sb * sb))));
+}
+
+const SMAX = 0.9, SX = s => 54 + s / SMAX * 566, SY = p => 22 + (1 - p) * 190;
+const pf = p => p < 0.001 ? "<.001" : p.toFixed(3).replace(/^0/, "");
+let hov = null;
+
+function slide() {
+  const d = D[cur], s = +sl.value / 100, [mb] = d.c[0], [mp] = d.c[1];
+  document.getElementById("sv").textContent = sl.value;
+  document.getElementById("tsample").textContent = "Current sample: " + d.n + " (switch cohorts above to update)";
+
+  let path = "", areaPath = "", segs = [], st = null;
+  for (let i = 0; i <= 900; i++) {
+    const x = i / 1000, p = pval(x, d);
+    const px = SX(x).toFixed(1), py = SY(p).toFixed(1);
+    path += (i ? "L" : "M") + px + " " + py;
+    areaPath += (i ? "L" : `M${SX(0).toFixed(1)} ${SY(0).toFixed(1)} L`) + px + " " + py;
+    if (p >= 0.05 && st === null) st = x;
+    if (st !== null && (p < 0.05 || i === 900)) {
+      segs.push([st, p < 0.05 ? x - 0.001 : x]);
+      st = null;
+    }
+  }
+  areaPath += ` L${SX(SMAX).toFixed(1)} ${SY(0).toFixed(1)} Z`;
+
+  let g = `<defs>
+    <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--b)" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="var(--b)" stop-opacity="0.01"/>
+    </linearGradient>
+  </defs>`;
+
+  // Plausible region shading
+  segs.forEach(([a, b]) => {
+    g += `<rect x="${SX(a)}" y="22" width="${Math.max(SX(b) - SX(a), 1)}" height="190" fill="var(--a)" opacity="0.14"/>`;
+  });
+
+  // Grid & axes
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+    g += `<line x1="54" x2="620" y1="${SY(p)}" y2="${SY(p)}" stroke="var(--line)"/>
+          <text x="46" y="${SY(p) + 4}" text-anchor="end">${p === 0 ? "0" : p === 1 ? "1" : String(p).replace(/^0/, "")}</text>`;
+  });
+  for (let v = 0; v <= 90; v += 10) {
+    g += `<text x="${SX(v / 100)}" y="232" text-anchor="middle">${v}%</text>`;
+  }
+  g += `<text x="337" y="258" text-anchor="middle" style="font-weight:600">Impact share of the charity motive (&beta;/&alpha;)</text>`;
+  g += `<text transform="rotate(-90)" x="-117" y="15" text-anchor="middle" style="font-weight:600">p-value</text>`;
+
+  // Alpha = 0.05 threshold line
+  g += `<line x1="54" x2="620" y1="${SY(0.05)}" y2="${SY(0.05)}" stroke="var(--a)" stroke-dasharray="5 4" stroke-width="1.5"/>
+        <text x="616" y="${SY(0.05) - 6}" text-anchor="end" style="fill:var(--a);font-weight:700">p = .05 threshold</text>`;
+
+  // Best point estimate line
+  const bg = 1 - mb / mp;
+  if (mp > 0 && bg >= 0 && bg <= SMAX) {
+    g += `<line x1="${SX(bg)}" x2="${SX(bg)}" y1="22" y2="212" stroke="var(--mute)" stroke-dasharray="2 3"/>
+          <text x="${SX(bg) + 6}" y="35" style="font-size:12px;font-weight:600">Point est. ${Math.round(bg * 100)}%</text>`;
+  }
+
+  // Curve & subtle fill
+  g += `<path d="${areaPath}" fill="url(#curveGrad)"/>`;
+  g += `<path d="${path}" fill="none" stroke="var(--b)" stroke-width="3" stroke-linecap="round"/>`;
+
+  // Hover indicator
+  if (hov !== null && Math.abs(hov - s) > 0.004) {
+    const hp = pval(hov, d);
+    g += `<line x1="${SX(hov)}" x2="${SX(hov)}" y1="22" y2="212" stroke="var(--mute)" opacity="0.5"/>
+          <circle cx="${SX(hov)}" cy="${SY(hp)}" r="4.5" fill="var(--mute)"/>
+          <text x="${SX(hov) + (hov > 0.55 ? -8 : 8)}" y="${hp < 0.25 ? SY(hp) - 28 : SY(hp) + 18}" text-anchor="${hov > 0.55 ? "end" : "start"}" style="font-size:12px">${Math.round(hov * 100)}%: p ${pf(hp).startsWith("<") ? "" : "= "}${pf(hp)}</text>`;
+  }
+
+  // Selected slider handle
+  const p = pval(s, d), ok = p >= 0.05, cy = SY(p);
+  g += `<line x1="${SX(s)}" x2="${SX(s)}" y1="22" y2="212" stroke="var(--ink)" opacity="0.35" stroke-width="1.5"/>`;
+  g += `<circle cx="${SX(s)}" cy="${cy}" r="8" fill="var(--b)" stroke="var(--card)" stroke-width="2.5"/>`;
+  g += `<text x="${SX(s) + (s > 0.68 ? -12 : 12)}" y="${cy < 42 ? cy + 20 : cy - 11}" text-anchor="${s > 0.68 ? "end" : "start"}" style="fill:var(--ink);font-weight:700;font-size:13.5px">${sl.value}%: p ${p < 0.001 ? "" : "= "}${pf(p)}</text>`;
+
+  pc.innerHTML = g;
+
+  const rng = segs.length
+    ? segs.map(([a, b]) => `${Math.round(a * 100)}% to ${Math.round(b * 100)}%${b >= SMAX ? " or more" : ""}`).join(" and ")
+    : "none of the shares from 0% to 90%";
+  const k = 1 / (1 - s);
+  document.getElementById("verdict").innerHTML =
+    `<b>At ${sl.value}% impact share:</b> the pivotal slope should be ${k.toFixed(2)}&times; the baseline slope (${f(mb * k)} predicted vs. ${f(mp)} observed). Accounting for sampling uncertainty in both groups, p = ${pf(p).replace("<", "less than ")}, so the data ${ok ? "<b>cannot rule this out</b>" : "<b>speak against it</b>"}.<br>Plausible 95% range for ${d.n}: <b>${rng}</b>.`;
+}
+
+function toShare(e) {
+  const r = pc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 640;
+  return Math.max(0, Math.min(SMAX, (x - 54) / 566 * SMAX));
+}
+function setS(s) { sl.value = Math.round(s * 100); }
+
+pc.addEventListener("pointerdown", e => { setS(toShare(e)); hov = null; slide(); });
+pc.addEventListener("pointermove", e => { hov = toShare(e); if (e.buttons & 1) { setS(hov); hov = null; } slide(); });
+pc.addEventListener("pointerleave", () => { hov = null; slide(); });
+sl.oninput = slide;
+draw();
+
+// --- SELF-TEST QUIZ ---
+document.querySelectorAll(".qa").forEach(q => {
+  const ta = q.querySelector("textarea"), btn = q.querySelector(".sub"), msg = q.querySelector(".msg"), ans = q.querySelector(".ans");
+  btn.onclick = () => {
+    if (ans.hidden) {
+      if (ta.value.trim().length < 10) {
+        msg.textContent = "Write a short answer first (at least a sentence).";
+        ta.focus();
+        return;
+      }
+      ans.hidden = false;
+      ta.readOnly = true;
+      msg.textContent = "Compare your answer with ours.";
+      btn.textContent = "Edit my answer";
+      btn.classList.add("alt");
+    } else {
+      ans.hidden = true;
+      ta.readOnly = false;
+      msg.textContent = "";
+      btn.textContent = "Submit answer";
+      btn.classList.remove("alt");
+      ta.focus();
+    }
+  };
+  ta.oninput = () => { if (msg.textContent.startsWith("Write")) msg.textContent = ""; };
+});
+
+// --- COUNT-UP STATS ---
+document.querySelectorAll(".cnt").forEach(el => {
+  const to = +el.dataset.to, pre = el.dataset.pre || "", suf = el.dataset.suf || "", t0 = performance.now();
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / 1100);
+    const v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+    el.innerHTML = pre + (to >= 1000 ? v.toLocaleString("en-US") : (pre ? String(v).padStart(3, "0") : v)) + suf;
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+});
+
+const ttop = document.getElementById("toTop");
+addEventListener("scroll", () => ttop.classList.toggle("show", scrollY > 600), { passive: true });
+ttop.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+</script>
+</body>
+</html>
